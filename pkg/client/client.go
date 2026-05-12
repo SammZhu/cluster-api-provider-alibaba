@@ -18,7 +18,6 @@ import (
 	"github.com/aliyun/alibaba-cloud-sdk-go/services/slb"
 	"github.com/aliyun/alibaba-cloud-sdk-go/services/vpc"
 	"github.com/openshift/cluster-api-provider-alibaba/pkg/version"
-	machineapiapierrors "github.com/openshift/machine-api-operator/pkg/controller/machine"
 	corev1 "k8s.io/api/core/v1"
 	apimachineryerrors "k8s.io/apimachinery/pkg/api/errors"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -165,6 +164,10 @@ type Client interface {
 
 	// ResourceGroups
 	ListResourceGroups(*resourcemanager.ListResourceGroupsRequest) (*resourcemanager.ListResourceGroupsResponse, error)
+
+	// CAPI high-level helpers
+	DescribeInstanceByID(instanceID string) (*InstanceDescription, error)
+	CreateECSInstance(params CreateInstanceParams) (*CreateInstanceResponse, error)
 }
 
 type alibabacloudClient struct {
@@ -630,7 +633,7 @@ func getCredentialFromSecret(ctrlRuntimeClient client.Client, secretName, namesp
 	var secret corev1.Secret
 	if err := ctrlRuntimeClient.Get(context.Background(), client.ObjectKey{Namespace: namespace, Name: secretName}, &secret); err != nil {
 		if apimachineryerrors.IsNotFound(err) {
-			return nil, machineapiapierrors.InvalidMachineConfiguration("alibabacloud credentials secret %s/%s: %v not found", namespace, secretName, err)
+			return nil, fmt.Errorf("alibabacloud credentials secret %s/%s not found: %w", namespace, secretName, err)
 		}
 		return nil, err
 	}
