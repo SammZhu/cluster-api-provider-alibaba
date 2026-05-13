@@ -276,7 +276,7 @@ func (r *AlibabaCloudMachineReconciler) createInstance(
 	}
 
 	instanceID := resp.InstanceID
-	providerID := fmt.Sprintf("alibabacloud:///%s/%s", alibabaCloudMachine.Spec.RegionID, instanceID)
+	providerID := fmt.Sprintf("alicloud://%s.%s", alibabaCloudMachine.Spec.RegionID, instanceID)
 	alibabaCloudMachine.Spec.ProviderID = &providerID
 	alibabaCloudMachine.Status.InstanceID = &instanceID
 	alibabaCloudMachine.Status.InstanceState = &infrav1.InstanceStatePending
